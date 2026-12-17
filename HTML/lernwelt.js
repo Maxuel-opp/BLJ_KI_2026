@@ -10,7 +10,7 @@ const subjects = {
 const lessons = { ...matheModule, ...deutschModule, ...englischModule, ...biologieModule };
 const topics = Object.keys(lessons);
 const subjectOf = key => Object.keys(subjects).find(subject => Object.hasOwn(subjects[subject].modules, key));
-const storageKey = key => 'blj-lernfortschritt:' + subjectOf(key) + ':' + key;
+const storageKey = key => kinder.schluessel('blj-lernfortschritt:' + subjectOf(key) + ':' + key);
 const blankRound = key => ({ index: 0, answers: lessons[key].aufgaben.map(() => null) });
 function loadState(key) {
   const questions = lessons[key].aufgaben;
@@ -51,13 +51,14 @@ const course = (route, symbol, title, subtitle) => `<a class="course" href="#${r
 
 
 function home() {
-  const today = Number(topics.some(key => new Date(states[key].result?.date).toDateString() === new Date().toDateString()));
+  const p = kinder.aktiv();
+  const today = topics.filter(key => new Date(states[key].result?.date).toDateString() === new Date().toDateString()).length;
   const latest = topics.filter(key => answered(key)).sort((a,b) => states[b].updated - states[a].updated)[0];
-  return hero('Hallo, Lernfuchs!', 'Mit welchem Fach möchtest du heute starten?',
+  return hero('Hallo, ' + sicher(p.name) + '!', p.erinnerung && today < p.ziel ? 'Für dein Tagesziel fehlen dir noch ' + (p.ziel-today) + ((p.ziel-today)===1?' Modul.':' Module.') : 'Mit welchem Fach möchtest du heute starten?',
     link(latest ? 'quiz/' + latest : 'kurse', latest ? 'Weiterlernen →' : 'Kurse entdecken →', 'dark')) +
     `<h2 class="section">Heute</h2><div class="cards">
     <section class="card yellow"><div class="row"><h3>Dein Tagesziel</h3><span aria-hidden="true">★</span></div>
-    <p>Ein Modul abschliessen</p>${bar(today, 1, 'Tagesziel')}<small>${today} von 1 geschafft</small></section>
+    <p>${p.ziel===1?'Ein Modul':p.ziel+' Module'} abschliessen</p>${bar(Math.min(today,p.ziel), p.ziel, 'Tagesziel')}<small>${Math.min(today,p.ziel)} von ${p.ziel} geschafft</small></section>
     <section class="card blue"><div class="row"><h3>Dein Lernfortschritt</h3><span aria-hidden="true">⚑</span></div>
     <p>Alle Fächer</p>${bar(completed(), topics.length, 'Lernfortschritt')}<small>${completed()} von ${topics.length} Modulen abgeschlossen</small></section></div>
     <h2 class="section">Deine Kurse</h2>` + subjectCards();
@@ -147,6 +148,8 @@ function finish() {
 
 
 const pages = {
+  profil, profilwahl, neuesprofil: () => profilForm(true), einstellungen: () => profilForm(false),
+  ziele: () => profilOption('ziele'), hinweise: () => profilOption('hinweise'), hilfe: () => profilOption('hilfe'),
   start: home, modul: methods, zusammenfassung: summary, karten: flashcards, uebungen: practice, quiz, ergebnis: finish,
   kurse: () => '<h1>Deine Kurse</h1>' + subjectCards(),
   fortschritt: () => '<h1>Dein Lernfortschritt</h1><p>' + completed() + ' von ' + topics.length + ' Modulen abgeschlossen</p>' +
@@ -159,10 +162,13 @@ function render() {
   id = topics.includes(key) ? key : 'gleichungen';
   const isSubject = Object.hasOwn(subjects, hash);
   const route = isSubject || Object.hasOwn(pages, hash) ? hash : 'start';
-  main.innerHTML = isSubject ? modules(subjects[route]) : pages[route]();
+  const gated = !kinder.aktiv() && route !== 'neuesprofil';
+  main.innerHTML = gated ? profilwahl() : isSubject ? modules(subjects[route]) : pages[route]();
+  document.querySelector('header nav').hidden = gated || route === 'neuesprofil' || route === 'profilwahl';
   document.title = main.querySelector('h1').textContent + ' · ABCD';
   for (const a of document.querySelectorAll('nav a')) {
-    const active = !['start','fortschritt'].includes(route) ? 'kurse' : route;
+    const active = ['profil','einstellungen','ziele','hinweise','hilfe'].includes(route) ? 'profil' :
+      !['start','fortschritt'].includes(route) ? 'kurse' : route;
     if (a.hash === '#' + active) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
@@ -179,6 +185,16 @@ main.addEventListener('change', event => {
 });
 
 main.addEventListener('click', event => {
+  const pick = event.target.closest('[data-kind]');
+  if (pick) {
+    try { openChild(pick.dataset.kind); } catch { document.querySelector('#profilmeldung').textContent = 'Das Profil konnte nicht geöffnet werden.'; }
+    return;
+  }
+  if (event.target.id === 'abmelden') {
+    kinder.abmelden();
+    location.hash = 'profilwahl';
+    return;
+  }
   if (event.target.id === 'practice-show') {
     checkPractice(event.target.form, true);
     return;
@@ -203,6 +219,25 @@ main.addEventListener('click', event => {
 
 main.addEventListener('submit', event => {
   event.preventDefault();
+  const form = event.target;
+  if (form.id === 'profil-form' || form.id === 'option-form') {
+    try {
+      const neu = form.dataset.neu === 'true';
+      const p = neu ? { ...kinder.standard, id: crypto.randomUUID() } : kinder.aktiv();
+      if (form.id === 'profil-form') {
+        p.name = form.elements.kindname.value.trim();
+        if (!p.name) { form.elements.kindname.focus(); throw Error('Gib einen Namen ein.'); }
+        p.tier = form.elements.tier.value;
+      } else if (form.elements.ziel) p.ziel = Number(form.elements.ziel.value);
+      else p.erinnerung = form.elements.hinweis.checked;
+      kinder.speichern(p);
+      if (neu) openChild(p.id);
+      else location.hash = 'profil';
+    } catch (error) {
+      document.querySelector('#profilmeldung').textContent = error.message === 'Gib einen Namen ein.' ? error.message : 'Speichern fehlgeschlagen. Bitte prüfe den Browserspeicher.';
+    }
+    return;
+  }
   if (event.target.id === 'practice-form') {
     if (!event.target.elements.answer.readOnly) checkPractice(event.target);
     return;
@@ -222,5 +257,18 @@ main.addEventListener('submit', event => {
   location.hash = path('ergebnis');
 });
 
+function openChild(childId) {
+  kinder.waehlen(childId);
+  practiceProgress.clear();
+  for (const key of topics) states[key] = loadState(key);
+  const target = new URLSearchParams(location.search).get('ansicht');
+  if (['fortschritt','erfolge'].includes(target)) {
+    location.replace('ABCD-Fortschritt-und-Erfolge/' + target + '.html');
+    return;
+  }
+  if (['#profilwahl','#neuesprofil'].includes(location.hash)) location.hash = 'start';
+  else render();
+}
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 window.addEventListener('hashchange', render);
 render();
