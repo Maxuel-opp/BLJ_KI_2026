@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erfolge | ABCD</title>
+  <link rel="stylesheet" href="lernapp.css">
+  <script src="../themen/gleichungen.js" defer></script>
+  <script src="../themen/mathematik.js" defer></script>
+  <script src="../themen/deutsch.js" defer></script>
+  <script src="../themen/englisch.js" defer></script>
+  <script src="../themen/biologie.js" defer></script>
+  <script src="faecher-verknuepfung.js" defer></script>
+  <script src="lernapp.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <img class="brand" src="abcd-logo.png" alt="ABCD" width="56" height="54">
+      <nav aria-label="Lernstand">
+        <a href="fortschritt.html"><span aria-hidden="true">▥</span> Fortschritt</a>
+        <a href="erfolge.html" aria-current="page"><span aria-hidden="true">★</span> Erfolge</a>
+        <a href="../index.html#start">Lernwelt</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" data-page="achievements">
+    <h1>Erfolge</h1>
+    <p class="intro">Schliesse Module ab und sammle deine Auszeichnungen.</p>
+    <div class="hero hero-awards">
+      <img class="fox" src="fuchs-erfolge.png" alt="" width="106" height="120">
+      <div>
+        <h2>Deine Erfolge</h2>
+        <p id="awards-summary" aria-live="polite"></p>
+      </div>
+    </div>
+    <section class="list-section" aria-labelledby="awards-title">
+      <h2 id="awards-title">Auszeichnungen</h2>
+      <ul class="rows" id="awards"></ul>
+    </section>
+    <noscript>Aktiviere JavaScript, um deine Erfolge zu sehen.</noscript>
+    <p class="data-note" id="data-note">Der Lernstand wird geladen.</p>
+  </main>
+</body>
+</html>
