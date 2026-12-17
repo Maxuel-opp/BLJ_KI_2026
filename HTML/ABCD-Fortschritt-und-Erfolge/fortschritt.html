@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fortschritt | ABCD</title>
+  <link rel="stylesheet" href="lernapp.css">
+  <script src="../themen/gleichungen.js" defer></script>
+  <script src="../themen/mathematik.js" defer></script>
+  <script src="../themen/deutsch.js" defer></script>
+  <script src="../themen/englisch.js" defer></script>
+  <script src="../themen/biologie.js" defer></script>
+  <script src="faecher-verknuepfung.js" defer></script>
+  <script src="lernapp.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <img class="brand" src="abcd-logo.png" alt="ABCD" width="56" height="54">
+      <nav aria-label="Lernstand">
+        <a href="fortschritt.html" aria-current="page"><span aria-hidden="true">▥</span> Fortschritt</a>
+        <a href="erfolge.html"><span aria-hidden="true">★</span> Erfolge</a>
+        <a href="../index.html#start">Lernwelt</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell" data-page="progress">
+    <h1>Fortschritt</h1>
+    <p class="intro">Hier siehst du, wie weit du in deinen Fächern bist.</p>
+    <div class="view-switch" role="group" aria-label="Ansicht">
+      <button type="button" aria-pressed="true" aria-controls="overview" data-view="overview">Übersicht</button>
+      <button type="button" aria-pressed="false" aria-controls="statistics" data-view="statistics">Statistiken</button>
+    </div>
+    <section id="overview" aria-label="Übersicht">
+      <div class="hero">
+        <div class="ring" aria-hidden="true"><div><strong id="ring-percent">–</strong></div></div>
+        <div>
+          <h2>Gesamtfortschritt</h2>
+          <p id="progress-summary" aria-live="polite"></p>
+        </div>
+      </div>
+      <section class="list-section" aria-labelledby="subjects-title">
+        <h2 id="subjects-title">Fortschritt nach Fach</h2>
+        <ul class="rows" id="subjects"></ul>
+      </section>
+    </section>
+    <section id="statistics" aria-labelledby="statistics-title" hidden>
+      <h2 id="statistics-title">Dein Lernstand in Zahlen</h2>
+      <dl class="stats">
+        <div><dt>Abgeschlossene Module</dt><dd id="stat-done">–</dd></div>
+        <div><dt>Offene Module</dt><dd id="stat-open">–</dd></div>
+        <div><dt>Fächer vollständig abgeschlossen</dt><dd id="stat-subjects">–</dd></div>
+      </dl>
+    </section>
+    <noscript>Aktiviere JavaScript, um deinen Fortschritt zu sehen.</noscript>
+    <p class="data-note" id="data-note">Beispieldaten</p>
+  </main>
+</body>
+</html>
