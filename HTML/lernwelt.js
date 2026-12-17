@@ -9,6 +9,8 @@ const subjects = {
 };
 const lessons = { ...matheModule, ...deutschModule, ...englischModule, ...biologieModule };
 const topics = Object.keys(lessons);
+Lernmethoden.setup(lessons);
+const learningRoutes = ['zusammenfassung','karten','hoeren','wortaudio','memory','zuordnen','reihenfolge','lernimport'];
 const subjectOf = key => Object.keys(subjects).find(subject => Object.hasOwn(subjects[subject].modules, key));
 const storageKey = key => kinder.schluessel('blj-lernfortschritt:' + subjectOf(key) + ':' + key);
 const blankRound = key => ({ index: 0, answers: lessons[key].aufgaben.map(() => null) });
@@ -86,31 +88,20 @@ function modules(subject) {
     keys.map((key,i) => course('modul/' + key,lessons[key].symbol,lessons[key].titel,'Modul ' + (i+1) + ' · ' + status(key))).join('');
 }
 function methods() {
+  const available = Lernmethoden.has(id);
   return back(subjectOf(id),'Modulübersicht') + '<h1>' + topic().titel + '</h1><h2 class="section">Lernmethoden</h2>' +
     course(path('quiz'),'?',answered(id) ? 'Quiz fortsetzen' : 'Quiz starten',status(id)) +
     course(path('zusammenfassung'),'≡','Zusammenfassung','Merksätze und ein Beispiel') +
     course(path('karten'),'↻','Karteikarten','Fragen aufdecken und Wissen prüfen') +
     course(path('uebungen'),'✎','Übungen','Anwendungsaufgaben selber lösen') +
+    (available.hoeren ? course(path('hoeren'),'♪','Zuhören und lernen','Höre dir kurze Lerntexte an.') : '') +
+    (available.hoerwoerter ? course(path('wortaudio'),'♫','Wörter anhören','Höre zu und sprich nach.') : '') +
+    (available.paare ? course(path('memory'),'◇','Memory','Finde die passenden Kartenpaare.') +
+      course(path('zuordnen'),'⇄','Paare zuordnen','Verbinde die Begriffe.') : '') +
+    (available.schritte ? course(path('reihenfolge'),'1·2','Reihenfolge','Ordne die Schritte.') : '') +
+    course(path('lernimport'),'＋','Lerndatei laden','Eigene Lerninhalte auf diesem Gerät verwenden.') +
     (states[id].result ? course(path('ergebnis'),'★','Letztes Ergebnis','Antworten und Erklärungen') : '');
 }
-function summary() {
-  return back(path('modul'),topic().titel) + '<h1>Zusammenfassung</h1><h2 class="section">' + topic().titel + '</h2>' +
-    topic().karten.map(([q,a]) => `<section class="panel"><h3>${q}</h3><p>${a}</p></section>`).join('') +
-    `<section class="card yellow"><h3>Zum Beispiel</h3><p>${topic().beispiel}</p></section>
-     <div class="actions">${link(path('karten'),'Mit Karten üben')}${link(path('quiz'),'Zum Quiz','')}</div>`;
-}
-function flashcards() {
-  const cards = topic().karten;
-  const n = Number(location.hash.split('/')[2] || 1);
-  const page = Number.isInteger(n) && n >= 1 && n <= cards.length ? n : 1;
-  const [question,answer] = cards[page-1];
-  return `<div class="lesson">${back(path('modul'),topic().titel)}<h1>Karteikarten</h1>
-    <p>${topic().titel} · Karte ${page} von ${cards.length}</p>${bar(page,cards.length,'Karte im Set')}
-    <section class="panel blue"><h2>${question}</h2><details><summary>Antwort ansehen</summary><p>${answer}</p></details></section>
-    <div class="actions">${page > 1 ? link(path('karten') + '/' + (page-1),'Zurück','') : ''}
-    ${page < cards.length ? link(path('karten') + '/' + (page+1),'Nächste Karte') : link(path('quiz'),'Zum Quiz')}</div></div>`;
-}
-
 function quiz() {
   const {round} = states[id];
   const count = topic().aufgaben.length;
@@ -150,7 +141,8 @@ function finish() {
 const pages = {
   profil, profilwahl, neuesprofil: () => profilForm(true), einstellungen: () => profilForm(false),
   ziele: () => profilOption('ziele'), hinweise: () => profilOption('hinweise'), hilfe: () => profilOption('hilfe'),
-  start: home, modul: methods, zusammenfassung: summary, karten: flashcards, uebungen: practice, quiz, ergebnis: finish,
+  start: home, modul: methods, uebungen: practice, quiz, ergebnis: finish,
+  ...Object.fromEntries(learningRoutes.map(route => [route, () => Lernmethoden.shell(route,id)])),
   kurse: () => '<h1>Deine Kurse</h1>' + subjectCards(),
   fortschritt: () => '<h1>Dein Lernfortschritt</h1><p>' + completed() + ' von ' + topics.length + ' Modulen abgeschlossen</p>' +
     Object.values(subjects).map(subject => '<h2 class="section">' + subject.title + '</h2>' +
@@ -158,12 +150,14 @@ const pages = {
 };
 
 function render() {
+  Lernmethoden.dispose();
   const [hash, key = 'gleichungen'] = location.hash.slice(1).split('/');
   id = topics.includes(key) ? key : 'gleichungen';
   const isSubject = Object.hasOwn(subjects, hash);
   const route = isSubject || Object.hasOwn(pages, hash) ? hash : 'start';
   const gated = !kinder.aktiv() && route !== 'neuesprofil';
   main.innerHTML = gated ? profilwahl() : isSubject ? modules(subjects[route]) : pages[route]();
+  if (!gated && learningRoutes.includes(route)) Lernmethoden.mount(main,route,id);
   document.querySelector('header nav').hidden = gated || route === 'neuesprofil' || route === 'profilwahl';
   document.title = main.querySelector('h1').textContent + ' · ABCD';
   for (const a of document.querySelectorAll('nav a')) {

@@ -1,0 +1,89 @@
+/* Erweiterung des bestehenden ABCD Corporate Designs. */
+.lm-page{max-width:800px;margin:0 auto}
+.lm-topic{font-size:18px;color:#59545a;margin:8px 0 24px}
+.lm-method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lm-method-grid .course{margin:0;align-items:center;min-width:0;padding:20px 16px}
+.lm-method-grid .course>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.lm-method-grid .course strong{font-size:20px;line-height:1.25}
+.lm-method-grid .course small{line-height:1.4;margin-top:4px}
+.lm-method-grid .course:nth-child(2) .symbol{background:var(--blue)}
+.lm-method-grid .course:nth-child(3) .symbol{background:var(--pink)}
+.lm-method-grid .course:nth-child(n+4) .symbol{background:var(--sun)}
+.lm-method-import{display:inline-flex;align-items:center;min-height:56px;font-size:16px;color:#59545a;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:16px}
+.lm-audio-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:8px}
+.lm-small{font-size:16px;padding:8px 16px}
+.lm-voice-feedback{font-size:16px;margin:4px 0;color:var(--ink)}
+.lm-voice-feedback:empty{display:none}
+.lm-speech{display:flex;align-items:center;gap:16px;padding:16px;background:var(--blue);border-radius:24px;margin:16px 0}
+.lm-speech[hidden]{display:none}
+.lm-speech img{width:72px;flex-shrink:0}
+.lm-speech p{margin:0;overflow-wrap:anywhere}
+.lm-guide{display:flex;align-items:center;gap:20px;padding:16px 20px;background:var(--mint);border-radius:24px;margin:16px 0 24px}
+.lm-guide img{width:clamp(70px,14vw,112px);flex:none}
+.lm-guide p{margin:0 0 8px;font-weight:700}
+.lm-speak{display:inline-flex;background:#fff;justify-content:center;font-size:18px;padding:8px 16px}
+.lm-meter{display:flex;align-items:center;gap:16px;margin:16px 0;font-size:16px;font-weight:800}
+.lm-meter span{flex-shrink:0}
+.lm-learning-card{padding:32px;text-align:center;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.lm-learning-card h2{font-size:clamp(24px,5vw,32px);overflow-wrap:anywhere}
+.lm-learning-card p{font-size:22px;margin:0;max-width:540px;overflow-wrap:anywhere}
+.lm-answer{background:white;border-radius:16px;padding:20px;width:100%;display:grid;justify-items:center;gap:16px}
+.lm-answer-placeholder{display:grid;place-items:center;min-height:96px}
+.lm-summary{display:flex;gap:20px;align-items:center}
+.lm-summary > div{min-width:0}
+.lm-summary p{overflow-wrap:anywhere}
+.lm-summary:has(>.lm-illustration){align-items:flex-start}
+.lm-symbol{display:inline-flex;align-items:center;justify-content:center;font-family:Fredoka,"Arial Rounded MT Bold",sans-serif;font-weight:700;font-size:clamp(26px,5vw,44px);line-height:1.2;color:var(--ink);min-height:44px}
+.lm-illustration{max-width:100%;width:150px;height:112px;object-fit:contain}
+.lm-tile .lm-illustration{width:90px;height:70px}
+.lm-tile{border:2px solid var(--line);background:#fff;border-radius:20px;padding:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-width:0;min-height:88px;font-size:19px;line-height:1.35;font-weight:800;text-align:center;overflow-wrap:anywhere}
+.lm-tile:disabled{cursor:default}
+.lm-memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lm-memory-card{min-height:136px;background:var(--sun);border-color:#e5ca80}
+.lm-memory-card.lm-open{background:white;border-color:var(--blue)}
+.lm-cover{font:700 36px Fredoka,sans-serif}
+.lm-matched{background:#e4f5eb!important;border-color:var(--green)!important;color:var(--ink)}
+.lm-selected{background:var(--blue);border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.lm-match,.lm-order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lm-match>div,.lm-order>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lm-match h3,.lm-order h3{font-size:20px;min-height:48px;display:flex;align-items:center}
+.lm-match .lm-tile,.lm-order .lm-tile{width:100%;flex:0 0 auto}
+.lm-order ol{padding:0;margin:0;list-style:none;display:grid;gap:12px}
+.lm-order li{border:2px dashed var(--line);background:white;border-radius:20px;min-height:88px;padding:12px;display:flex;align-items:center;gap:8px;font-size:18px;overflow-wrap:anywhere}
+.lm-order li.lm-matched{border-style:solid;flex-wrap:wrap}
+.lm-order-num{font-family:Fredoka,sans-serif;font-size:22px;min-width:32px}
+.lm-feedback{min-height:30px;margin:16px 0 0;font-size:20px;font-weight:800}
+.lm-win{display:flex;gap:16px;align-items:center;background:var(--sun);border-radius:24px;padding:20px;margin:16px 0}
+.lm-win img{width:100px}
+.lm-win p{margin:8px 0 0}
+.lm-footer{margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+.lm-file{display:grid;gap:12px;font-weight:800;margin:20px 0}
+.lm-file input{width:100%;height:auto;min-height:56px;max-width:100%;font:inherit;border:1px solid var(--line);border-radius:16px;padding:12px}
+.lm-file input::file-selector-button{background:var(--mint);border:0;border-radius:12px;padding:12px;font:inherit;cursor:pointer;margin-right:12px}
+.lm-import-status{overflow-wrap:anywhere}
+.lm-import-status:empty{display:none}
+@media (max-width:620px){
+  .lm-method-grid{grid-template-columns:1fr;gap:12px}
+  .lm-method-grid .course{min-height:88px}
+  .lm-memory{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lm-memory-card{min-height:112px}
+  .lm-tile{font-size:18px;padding:12px}
+  .lm-guide{padding:16px;gap:12px}
+  .lm-guide p{font-size:18px}
+  .lm-learning-card{padding:20px}
+  .lm-summary{flex-direction:column;align-items:flex-start}
+  .lm-audio-tools{justify-content:flex-start}
+  .lm-order{grid-template-columns:1fr}
+  .lm-order h3,.lm-match h3{min-height:32px}
+  .lm-match{gap:8px}
+  .lm-file input{font-size:16px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .lm-tile:not(:disabled),.lm-method-grid .course{transition:background-color .16s,border-color .16s,transform .16s}
+  .lm-tile:not(:disabled):active,.lm-method-grid .course:active{transform:scale(.98)}
+}
+/* Hörwörter (zum Beispiel englische Vokabeln). */
+.lm-word-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
+.lm-word-card{margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-height:112px;padding:16px;background:#fff}
+.lm-word-button{width:100%;min-width:0;justify-content:center;flex-wrap:wrap;gap:8px;background:var(--pink);overflow-wrap:anywhere}
+@media(max-width:620px){.lm-word-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lm-word-card{padding:12px}.lm-word-button{padding:8px}}

@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "module": {
+    "geometrie": {
+      "abschnitte": [
+        {
+          "titel": "Das Dreieck",
+          "text": "Ein Dreieck hat drei gerade Seiten und drei Ecken.",
+          "symbol": "△"
+        },
+        {
+          "titel": "Das Quadrat",
+          "text": "Ein Quadrat hat vier gleich lange Seiten und vier rechte Winkel.",
+          "symbol": "□"
+        },
+        {
+          "titel": "Der Kreis",
+          "text": "Ein Kreis ist eine flache Form und hat keine Ecken.",
+          "symbol": "○"
+        }
+      ],
+      "karten": [
+        {
+          "frage": "Wie viele Ecken hat ein Dreieck?",
+          "antwort": "Drei Ecken.",
+          "symbol": "△"
+        },
+        {
+          "frage": "Wie viele Ecken hat ein Quadrat?",
+          "antwort": "Vier Ecken.",
+          "symbol": "□"
+        },
+        {
+          "frage": "Wie viele Ecken hat ein Kreis?",
+          "antwort": "Keine Ecken.",
+          "symbol": "○"
+        }
+      ],
+      "paare": [
+        {
+          "links": {
+            "text": "Dreieck",
+            "symbol": "△"
+          },
+          "rechts": {
+            "text": "Drei Ecken"
+          }
+        },
+        {
+          "links": {
+            "text": "Quadrat",
+            "symbol": "□"
+          },
+          "rechts": {
+            "text": "Vier Ecken"
+          }
+        },
+        {
+          "links": {
+            "text": "Kreis",
+            "symbol": "○"
+          },
+          "rechts": {
+            "text": "Keine Ecken"
+          }
+        }
+      ],
+      "schritte": [
+        {
+          "text": "Schau dir die Form an.",
+          "symbol": "△"
+        },
+        {
+          "text": "Zähle die Ecken."
+        },
+        {
+          "text": "Nenne die passende Form."
+        }
+      ]
+    },
+    "animals": {
+      "hoerwoerter": [
+        {
+          "text": "Dog",
+          "symbol": "🐕",
+          "sprache": "en-GB"
+        },
+        {
+          "text": "Cat",
+          "symbol": "🐈",
+          "sprache": "en-GB"
+        },
+        {
+          "text": "Bird",
+          "symbol": "🐦",
+          "sprache": "en-GB"
+        }
+      ],
+      "paare": [
+        {
+          "links": {
+            "text": "Dog",
+            "sprache": "en-GB",
+            "symbol": "🐕"
+          },
+          "rechts": {
+            "text": "Hund"
+          }
+        },
+        {
+          "links": {
+            "text": "Cat",
+            "sprache": "en-GB",
+            "symbol": "🐈"
+          },
+          "rechts": {
+            "text": "Katze"
+          }
+        },
+        {
+          "links": {
+            "text": "Bird",
+            "sprache": "en-GB",
+            "symbol": "🐦"
+          },
+          "rechts": {
+            "text": "Vogel"
+          }
+        }
+      ]
+    }
+  }
+}
