@@ -18,7 +18,7 @@ function loadState(key) {
     answers.every((a,i) => (draft && a === null) || questions[i].antworten.includes(a));
   const state = { round: blankRound(key), result: null, updated: 0 };
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey(key)));
+    const saved = JSON.parse(lernLesen(storageKey(key)));
     if (valid(saved?.round?.answers,true) && Number.isInteger(saved.round.index) &&
         saved.round.index >= 0 && saved.round.index < questions.length) state.round = saved.round;
     if (valid(saved?.result?.answers,false) && Number.isFinite(saved.result.date)) state.result = saved.result;
@@ -35,7 +35,7 @@ const answered = key => states[key].round.answers.filter(a => a !== null).length
 const score = key => states[key].result.answers.filter((a,i) => lessons[key].aufgaben[i].richtig === a).length;
 function save() {
   states[id].updated = Date.now();
-  try { localStorage.setItem(storageKey(id),JSON.stringify(states[id])); }
+  try { lernSchreiben(storageKey(id),JSON.stringify(states[id])); }
   catch { /* Die Antworten bleiben im geöffneten Fenster erhalten. */ }
 }
 
@@ -184,13 +184,15 @@ main.addEventListener('change', event => {
   save();
 });
 
-main.addEventListener('click', event => {
+main.addEventListener('click', async event => {
+  if (event.target.id==='cloud-create') { event.target.disabled=true; try { await cloud.create(); } catch { document.querySelector('#sync-note').textContent='Online-Profil konnte nicht erstellt werden. Versuche es erneut.'; event.target.disabled=false; } return; }
   const pick = event.target.closest('[data-kind]');
   if (pick) {
     try { openChild(pick.dataset.kind); } catch { document.querySelector('#profilmeldung').textContent = 'Das Profil konnte nicht geöffnet werden.'; }
     return;
   }
   if (event.target.id === 'abmelden') {
+    if (cloud.current?.dirty) { document.querySelector('#sync-note').textContent='Bitte warte auf die Online-Speicherung.'; return; }
     kinder.abmelden();
     location.hash = 'profilwahl';
     return;
@@ -217,9 +219,10 @@ main.addEventListener('click', event => {
   render();
 });
 
-main.addEventListener('submit', event => {
+main.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
+  if (form.id==='cloud-login') { const b=form.querySelector('button'); b.disabled=true; try { await cloud.login(form.elements.code.value); } catch (e) { document.querySelector('#profilmeldung').textContent=e.message; b.disabled=false; } return; }
   if (form.id === 'profil-form' || form.id === 'option-form') {
     try {
       const neu = form.dataset.neu === 'true';

@@ -16,7 +16,7 @@
 
   function isComplete(course, key, module) {
     try {
-      const result = JSON.parse(localStorage.getItem(prefix + course + ":" + key))?.result;
+      const result = JSON.parse(lernLesen(prefix + course + ":" + key))?.result;
       return Number.isFinite(result?.date) &&
         Array.isArray(result.answers) &&
         result.answers.length === module.aufgaben.length &&

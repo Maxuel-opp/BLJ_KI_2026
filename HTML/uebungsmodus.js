@@ -6,7 +6,7 @@ function practiceState(key) {
   if (!practiceProgress.has(key)) {
     let outcomes = [];
     try {
-      const saved = JSON.parse(localStorage.getItem(kinder.schluessel('blj-uebungen:' + key)));
+      const saved = JSON.parse(lernLesen(kinder.schluessel('blj-uebungen:' + key)));
       if (Array.isArray(saved) && saved.length <= practiceSets[key].length &&
           saved.every(value => value === 'solved' || value === 'shown')) outcomes = saved;
     } catch { /* Üben funktioniert auch ohne Browserspeicher. */ }
@@ -16,7 +16,7 @@ function practiceState(key) {
 }
 
 function storePractice(key) {
-  try { localStorage.setItem(kinder.schluessel('blj-uebungen:' + key), JSON.stringify(practiceState(key))); }
+  try { lernSchreiben(kinder.schluessel('blj-uebungen:' + key), JSON.stringify(practiceState(key))); }
   catch { /* Die aktuelle Runde bleibt im Fenster erhalten. */ }
 }
 
