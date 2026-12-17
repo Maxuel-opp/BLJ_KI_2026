@@ -89,6 +89,7 @@ function methods() {
     course(path('quiz'),'?',answered(id) ? 'Quiz fortsetzen' : 'Quiz starten',status(id)) +
     course(path('zusammenfassung'),'≡','Zusammenfassung','Merksätze und ein Beispiel') +
     course(path('karten'),'↻','Karteikarten','Fragen aufdecken und Wissen prüfen') +
+    course(path('uebungen'),'✎','Übungen','Anwendungsaufgaben selber lösen') +
     (states[id].result ? course(path('ergebnis'),'★','Letztes Ergebnis','Antworten und Erklärungen') : '');
 }
 function summary() {
@@ -146,7 +147,7 @@ function finish() {
 
 
 const pages = {
-  start: home, modul: methods, zusammenfassung: summary, karten: flashcards, quiz, ergebnis: finish,
+  start: home, modul: methods, zusammenfassung: summary, karten: flashcards, uebungen: practice, quiz, ergebnis: finish,
   kurse: () => '<h1>Deine Kurse</h1>' + subjectCards(),
   fortschritt: () => '<h1>Dein Lernfortschritt</h1><p>' + completed() + ' von ' + topics.length + ' Modulen abgeschlossen</p>' +
     Object.values(subjects).map(subject => '<h2 class="section">' + subject.title + '</h2>' +
@@ -178,6 +179,20 @@ main.addEventListener('change', event => {
 });
 
 main.addEventListener('click', event => {
+  if (event.target.id === 'practice-show') {
+    checkPractice(event.target.form, true);
+    return;
+  }
+  if (event.target.id === 'practice-restart') {
+    practiceProgress.set(id, []);
+    storePractice(id);
+    render();
+    return;
+  }
+  if (event.target.id === 'practice-next') {
+    render();
+    return;
+  }
   if (event.target.id !== 'back') return;
   const {round} = states[id];
   if (round.index === 0) { location.hash = path('modul'); return; }
@@ -188,6 +203,10 @@ main.addEventListener('click', event => {
 
 main.addEventListener('submit', event => {
   event.preventDefault();
+  if (event.target.id === 'practice-form') {
+    if (!event.target.elements.answer.readOnly) checkPractice(event.target);
+    return;
+  }
   const {round} = states[id];
   const count = topic().aufgaben.length;
   if (round.answers[round.index] === null) return;

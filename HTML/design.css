@@ -47,5 +47,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:800;margin-bottom:8px}
 .choice:has(input:checked){background:#e6f6ed;border-color:var(--green)}
 input{accent-color:var(--green);width:20px;height:20px;margin:0}
 .review{padding:16px 0;border-top:1px solid var(--line)}.good,.miss{font-weight:800}.good{color:var(--green)}.miss{color:#9b3548}
+.practice-input{display:block;width:100%;min-height:56px;margin-top:8px;padding:12px 16px;border:2px solid var(--line);border-radius:16px;font:inherit;color:var(--ink);background:white}
+#practice-form [hidden]{display:none}
 summary{cursor:pointer;font-weight:800;padding:16px 0;min-height:56px}
 @media(max-width:620px){.cards{grid-template-columns:1fr}.bar{min-height:72px}nav{position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:var(--cream);border-top:1px solid var(--line);padding:4px 4px max(4px,env(safe-area-inset-bottom));z-index:2}main{padding:16px 0 104px}.hero{padding:24px 16px;min-height:192px}.hero .button{padding:12px 16px}.hero img{width:24%}.bar,main{width:calc(100% - 32px)}.button{font-size:18px}.card,.panel{padding:20px}.actions>*{flex:1}}
