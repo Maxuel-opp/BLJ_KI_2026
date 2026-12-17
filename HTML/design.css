@@ -1,0 +1,48 @@
+@font-face{font-family:Fredoka;src:url("assets/Fredoka.ttf");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url("assets/NunitoSans.ttf");font-weight:200 900;font-display:swap}
+:root{--ink:#25242b;--mint:#b8e8cd;--blue:#b5daf5;--pink:#f5c4d9;--sun:#ffe6a0;--cream:#fffaf1;--green:#24684f;--line:#ded9cf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 20px/1.5 "Nunito Sans","Segoe UI",sans-serif}
+header{border-bottom:1px solid var(--line)}
+.bar,main{width:min(100% - 40px,960px);margin:auto}
+.bar,nav,.row,.actions,.brand,.button,.choice,.course{display:flex;align-items:center;gap:16px}
+.bar,.row{justify-content:space-between}
+.bar{min-height:88px}
+a,button{color:inherit;font:inherit;text-decoration:none}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.brand{font:700 26px Fredoka,sans-serif;min-height:56px}
+.brand img{width:52px}
+nav{gap:4px}
+nav a,.back{display:inline-flex;align-items:center;min-height:56px;padding:8px 16px;font-size:16px;font-weight:800}
+nav a[aria-current]{background:var(--mint);border-radius:16px}
+main{padding:32px 0 64px;outline:none}
+h1,h2,h3,.formula,.num{font-family:Fredoka,"Arial Rounded MT Bold",sans-serif;line-height:1.2;margin:0}
+h1{font-size:36px} h2{font-size:26px} h3{font-size:22px}
+p{margin:8px 0 16px}
+.hero,.card,.panel,.choice,.course{border-radius:24px}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--mint);padding:32px clamp(20px,5vw,56px);min-height:240px}
+.hero img{width:clamp(88px,20vw,184px);align-self:center}
+.hero.success{background:var(--sun)}
+.kicker{display:block;font-size:16px;letter-spacing:.075em;font-weight:900;text-transform:uppercase;margin-bottom:12px}
+.section{margin:32px 0 16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card,.panel,.course{padding:24px;border:1px solid var(--line);background:#fff}
+.blue{background:#e5f2fb}.yellow{background:#fff2c9}
+.symbol{display:inline-grid;place-items:center;border-radius:16px;width:56px;height:56px;background:var(--mint);font:700 24px Fredoka,sans-serif;flex:none}
+.num{font-size:32px}
+.button{justify-content:center;border:1px solid var(--line);border-radius:16px;padding:12px 24px;min-height:56px;font-weight:800;background:#fff}
+.primary{background:var(--mint);border-color:transparent}.dark{background:var(--ink);color:white;border:0;display:inline-flex}
+.actions{flex-wrap:wrap;margin-top:24px}.button:disabled{opacity:.48;cursor:default}
+.course{margin-top:12px;min-height:88px}.course strong,.course small{display:block}.course b:last-child{margin-left:auto}
+small{font-size:16px}
+progress{width:100%;height:12px;border:none;border-radius:12px;overflow:hidden;background:#e1e3dd;accent-color:var(--green)}
+progress::-webkit-progress-bar{background:#e1e3dd}progress::-webkit-progress-value{background:var(--green);border-radius:12px}
+.lesson{max-width:620px;margin:auto}.back{padding-left:0}.panel{margin:20px 0}.formula{font-size:clamp(30px,7vw,48px);padding-top:8px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:800;margin-bottom:8px}
+.choice{cursor:pointer;border:2px solid var(--line);background:white;padding:12px 16px;min-height:56px;margin-top:8px;font-weight:800}
+.choice:has(input:checked){background:#e6f6ed;border-color:var(--green)}
+input{accent-color:var(--green);width:20px;height:20px;margin:0}
+.review{padding:16px 0;border-top:1px solid var(--line)}.good,.miss{font-weight:800}.good{color:var(--green)}.miss{color:#9b3548}
+summary{cursor:pointer;font-weight:800;padding:16px 0;min-height:56px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}.bar{min-height:72px}nav{position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:var(--cream);border-top:1px solid var(--line);padding:4px 4px max(4px,env(safe-area-inset-bottom));z-index:2}main{padding:16px 0 104px}.hero{padding:24px 16px;min-height:192px}.hero .button{padding:12px 16px}.hero img{width:24%}.bar,main{width:calc(100% - 32px)}.button{font-size:18px}.card,.panel{padding:20px}.actions>*{flex:1}}
