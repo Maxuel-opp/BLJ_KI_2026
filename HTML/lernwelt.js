@@ -1,11 +1,19 @@
 'use strict';
 
 const main = document.querySelector('main');
-const topics = Object.keys(matheModule);
-const storageKey = key => 'blj-lernfortschritt:mathematik:' + key;
-const blankRound = key => ({ index: 0, answers: matheModule[key].aufgaben.map(() => null) });
+const subjects = {
+  mathematik: { title: 'Mathematik', icon: '123', modules: matheModule },
+  deutsch: { title: 'Deutsch', icon: 'Aa', modules: deutschModule },
+  englisch: { title: 'Englisch', icon: 'Hi', modules: englischModule },
+  biologie: { title: 'Biologie', icon: '☘', modules: biologieModule }
+};
+const lessons = { ...matheModule, ...deutschModule, ...englischModule, ...biologieModule };
+const topics = Object.keys(lessons);
+const subjectOf = key => Object.keys(subjects).find(subject => Object.hasOwn(subjects[subject].modules, key));
+const storageKey = key => 'blj-lernfortschritt:' + subjectOf(key) + ':' + key;
+const blankRound = key => ({ index: 0, answers: lessons[key].aufgaben.map(() => null) });
 function loadState(key) {
-  const questions = matheModule[key].aufgaben;
+  const questions = lessons[key].aufgaben;
   const valid = (answers, draft) => Array.isArray(answers) && answers.length === questions.length &&
     answers.every((a,i) => (draft && a === null) || questions[i].antworten.includes(a));
   const state = { round: blankRound(key), result: null, updated: 0 };
@@ -20,11 +28,11 @@ function loadState(key) {
 }
 const states = Object.fromEntries(topics.map(key => [key, loadState(key)]));
 let id = 'gleichungen';
-const topic = () => matheModule[id];
+const topic = () => lessons[id];
 const path = view => view + '/' + id;
-const completed = () => topics.filter(key => states[key].result).length;
+const completed = (keys = topics) => keys.filter(key => states[key].result).length;
 const answered = key => states[key].round.answers.filter(a => a !== null).length;
-const score = key => states[key].result.answers.filter((a,i) => matheModule[key].aufgaben[i].richtig === a).length;
+const score = key => states[key].result.answers.filter((a,i) => lessons[key].aufgaben[i].richtig === a).length;
 function save() {
   states[id].updated = Date.now();
   try { localStorage.setItem(storageKey(id),JSON.stringify(states[id])); }
@@ -45,36 +53,43 @@ const course = (route, symbol, title, subtitle) => `<a class="course" href="#${r
 function home() {
   const today = Number(topics.some(key => new Date(states[key].result?.date).toDateString() === new Date().toDateString()));
   const latest = topics.filter(key => answered(key)).sort((a,b) => states[b].updated - states[a].updated)[0];
-  return hero('Hallo, Lernfuchs!', 'Entdecke mit dem Fuchs die Welt der Mathematik.',
-    link(latest ? 'quiz/' + latest : 'mathematik', latest ? 'Weiterlernen →' : 'Mathe entdecken →', 'dark')) +
+  return hero('Hallo, Lernfuchs!', 'Mit welchem Fach möchtest du heute starten?',
+    link(latest ? 'quiz/' + latest : 'kurse', latest ? 'Weiterlernen →' : 'Kurse entdecken →', 'dark')) +
     `<h2 class="section">Heute</h2><div class="cards">
     <section class="card yellow"><div class="row"><h3>Dein Tagesziel</h3><span aria-hidden="true">★</span></div>
     <p>Ein Modul abschliessen</p>${bar(today, 1, 'Tagesziel')}<small>${today} von 1 geschafft</small></section>
     <section class="card blue"><div class="row"><h3>Dein Lernfortschritt</h3><span aria-hidden="true">⚑</span></div>
-    <p>Mathematik</p>${bar(completed(), topics.length, 'Lernfortschritt')}<small>${completed()} von ${topics.length} Modulen abgeschlossen</small></section></div>
-    <h2 class="section">Dein Kurs</h2>` + course('mathematik', '123', 'Mathematik', 'Fünf Module mit dem Fuchs');
+    <p>Alle Fächer</p>${bar(completed(), topics.length, 'Lernfortschritt')}<small>${completed()} von ${topics.length} Modulen abgeschlossen</small></section></div>
+    <h2 class="section">Deine Kurse</h2>` + subjectCards();
 }
 
 
 
 function status(key) {
   const n = answered(key);
-  if (n) return 'Fortsetzen · ' + n + ' von ' + matheModule[key].aufgaben.length + ' beantwortet';
-  if (states[key].result) return '✓ Abgeschlossen · ' + score(key) + ' von ' + matheModule[key].aufgaben.length + ' richtig';
-  return matheModule[key].aufgaben.length + ' Aufgaben';
+  if (n) return 'Fortsetzen · ' + n + ' von ' + lessons[key].aufgaben.length + ' beantwortet';
+  if (states[key].result) return '✓ Abgeschlossen · ' + score(key) + ' von ' + lessons[key].aufgaben.length + ' richtig';
+  return lessons[key].aufgaben.length + ' Aufgaben';
 }
-function modules() {
-  return back('kurse','Kurse') + hero('Mathematik','Wähle ein Modul und lerne in deinem Tempo.') +
-    `<h2 class="section">Deine Module</h2>${bar(completed(),topics.length,'Kursfortschritt')}
-     <small>${completed()} von ${topics.length} Modulen abgeschlossen</small>` +
-    topics.map((key,i) => course('modul/' + key,matheModule[key].symbol,matheModule[key].titel,'Modul ' + (i+1) + ' · ' + status(key))).join('');
+function subjectCards() {
+  return Object.entries(subjects).map(([route, subject]) => {
+    const keys = Object.keys(subject.modules);
+    return course(route, subject.icon, subject.title, completed(keys) + ' von ' + keys.length + ' Modulen abgeschlossen');
+  }).join('');
+}
+function modules(subject) {
+  const keys = Object.keys(subject.modules);
+  return back('kurse','Kurse') + hero(subject.title,'Wähle ein Modul und lerne in deinem Tempo.') +
+    `<h2 class="section">Deine Module</h2>${bar(completed(keys),keys.length,'Kursfortschritt')}
+     <small>${completed(keys)} von ${keys.length} Modulen abgeschlossen</small>` +
+    keys.map((key,i) => course('modul/' + key,lessons[key].symbol,lessons[key].titel,'Modul ' + (i+1) + ' · ' + status(key))).join('');
 }
 function methods() {
-  return back('mathematik','Modulübersicht') + '<h1>' + topic().titel + '</h1><h2 class="section">Lernmethoden</h2>' +
+  return back(subjectOf(id),'Modulübersicht') + '<h1>' + topic().titel + '</h1><h2 class="section">Lernmethoden</h2>' +
     course(path('quiz'),'?',answered(id) ? 'Quiz fortsetzen' : 'Quiz starten',status(id)) +
     course(path('zusammenfassung'),'≡','Zusammenfassung','Merksätze und ein Beispiel') +
     course(path('karten'),'↻','Karteikarten','Fragen aufdecken und Wissen prüfen') +
-    (states[id].result ? course(path('ergebnis'),'★','Letztes Ergebnis','Antworten und Rechenwege') : '');
+    (states[id].result ? course(path('ergebnis'),'★','Letztes Ergebnis','Antworten und Erklärungen') : '');
 }
 function summary() {
   return back(path('modul'),topic().titel) + '<h1>Zusammenfassung</h1><h2 class="section">' + topic().titel + '</h2>' +
@@ -118,27 +133,32 @@ function finish() {
     return `<section class="review"><h3>${q.text || q.formel.replace('□', q.richtig)}</h3>
       <p class="${correct ? 'good' : 'miss'}">${correct ? '✓ Richtig!' : '✕ Deine Antwort war ' + result.answers[i] + '.'}</p><strong>Lösung: ${q.richtig}</strong><p>${q.weg}</p></section>`;
   }).join('');
-  return back('mathematik', 'Modulübersicht') + hero('Modul abgeschlossen!', topic().titel + ' · Du hast alle Aufgaben bearbeitet.', '', true) +
+  const subject = subjectOf(id);
+  const keys = Object.keys(subjects[subject].modules);
+  const next = keys[keys.indexOf(id) + 1];
+  return back(subject, 'Modulübersicht') + hero('Modul abgeschlossen!', topic().titel + ' · Du hast alle Aufgaben bearbeitet.', '', true) +
     `<section class="panel"><div class="row"><h2>Dein Ergebnis</h2><b class="num">${Math.round(100 * points / count)} %</b></div>
     <p>${points} von ${count} richtig · ${points} ${points === 1 ? 'Stern' : 'Sterne'}</p>${bar(points, count, 'Richtige Antworten')}
-    <details><summary>Antworten und Rechenwege ansehen</summary>${feedback}</details></section>
-    <div class="actions">${topics.indexOf(id) < topics.length - 1 ? link('modul/' + topics[topics.indexOf(id)+1], 'Zum nächsten Modul') : ''}${link('mathematik', 'Zur Modulübersicht', '')}${link(path('quiz'), 'Zum Quiz', '')}</div>`;
+    <details><summary>Antworten und Erklärungen ansehen</summary>${feedback}</details></section>
+    <div class="actions">${next ? link('modul/' + next, 'Zum nächsten Modul') : link('kurse','Zu den Kursen')}${link(subject, 'Zur Modulübersicht', '')}${link(path('quiz'), 'Zum Quiz', '')}</div>`;
 }
 
 
 
 const pages = {
-  start: home, mathematik: modules, modul: methods, zusammenfassung: summary, karten: flashcards, quiz, ergebnis: finish,
-  kurse: () => '<h1>Deine Kurse</h1>' + course('mathematik', '123', 'Mathematik', topics.length + ' Module'),
+  start: home, modul: methods, zusammenfassung: summary, karten: flashcards, quiz, ergebnis: finish,
+  kurse: () => '<h1>Deine Kurse</h1>' + subjectCards(),
   fortschritt: () => '<h1>Dein Lernfortschritt</h1><p>' + completed() + ' von ' + topics.length + ' Modulen abgeschlossen</p>' +
-    topics.map(key => course((states[key].result ? 'ergebnis/' : 'modul/') + key, matheModule[key].symbol, matheModule[key].titel, status(key))).join('')
+    Object.values(subjects).map(subject => '<h2 class="section">' + subject.title + '</h2>' +
+      Object.keys(subject.modules).map(key => course((states[key].result && !answered(key) ? 'ergebnis/' : 'modul/') + key, lessons[key].symbol, lessons[key].titel, status(key))).join('')).join('')
 };
 
 function render() {
   const [hash, key = 'gleichungen'] = location.hash.slice(1).split('/');
   id = topics.includes(key) ? key : 'gleichungen';
-  const route = Object.hasOwn(pages, hash) ? hash : 'start';
-  main.innerHTML = pages[route]();
+  const isSubject = Object.hasOwn(subjects, hash);
+  const route = isSubject || Object.hasOwn(pages, hash) ? hash : 'start';
+  main.innerHTML = isSubject ? modules(subjects[route]) : pages[route]();
   document.title = main.querySelector('h1').textContent + ' · ABCD';
   for (const a of document.querySelectorAll('nav a')) {
     const active = !['start','fortschritt'].includes(route) ? 'kurse' : route;

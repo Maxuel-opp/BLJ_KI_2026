@@ -35,6 +35,9 @@ p{margin:8px 0 16px}
 .primary{background:var(--mint);border-color:transparent}.dark{background:var(--ink);color:white;border:0;display:inline-flex}
 .actions{flex-wrap:wrap;margin-top:24px}.button:disabled{opacity:.48;cursor:default}
 .course{margin-top:12px;min-height:88px}.course strong,.course small{display:block}.course b:last-child{margin-left:auto}
+.course[href="#deutsch"] .symbol{background:var(--blue)}
+.course[href="#englisch"] .symbol{background:var(--pink)}
+.course[href="#biologie"] .symbol{background:var(--sun)}
 small{font-size:16px}
 progress{width:100%;height:12px;border:none;border-radius:12px;overflow:hidden;background:#e1e3dd;accent-color:var(--green)}
 progress::-webkit-progress-bar{background:#e1e3dd}progress::-webkit-progress-value{background:var(--green);border-radius:12px}
