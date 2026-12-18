@@ -18,6 +18,16 @@ with sqlite3.connect(DB) as db:
 
 
 class App(SimpleHTTPRequestHandler):
+    timeout = 15
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                         "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        super().end_headers()
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory="public", **kwargs)
 
@@ -34,7 +44,15 @@ class App(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if urlsplit(self.path).path == "/api/profile":
+        path = urlsplit(self.path).path
+        if path == "/health":
+            try:
+                with sqlite3.connect(DB, timeout=2) as db:
+                    db.execute("SELECT rev FROM profiles LIMIT 1").fetchone()
+                self.reply(200, {"status": "ok"})
+            except sqlite3.Error:
+                self.reply(503, {"status": "unavailable"})
+        elif path == "/api/profile":
             self.profile(False)
         else:
             super().do_GET()
@@ -58,8 +76,12 @@ class App(SimpleHTTPRequestHandler):
                 rev, snapshot = request["revision"], request["snapshot"]
                 if type(rev) is not int or not isinstance(snapshot, dict) or not isinstance(snapshot.get("profil"), dict):
                     raise ValueError()
+                entries = snapshot.get("data")
+                if not isinstance(entries, dict) or not all(isinstance(v, str) for v in entries.values()):
+                    raise ValueError()
                 data = json.dumps(snapshot, ensure_ascii=False)
-            except (ValueError, KeyError, TypeError):
+                data.encode("utf-8")
+            except (ValueError, KeyError, TypeError, RecursionError):
                 return self.reply(400, {})
         with sqlite3.connect(DB, timeout=8) as db:
             if write:
