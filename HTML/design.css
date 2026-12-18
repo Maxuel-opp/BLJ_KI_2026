@@ -59,3 +59,50 @@ header nav[hidden]{display:none}
 @media(max-width:620px){header nav a[href$="erfolge.html"]{display:none}}
 summary{cursor:pointer;font-weight:800;padding:16px 0;min-height:56px}
 @media(max-width:620px){.cards{grid-template-columns:1fr}.bar{min-height:72px}nav{position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:var(--cream);border-top:1px solid var(--line);padding:4px 4px max(4px,env(safe-area-inset-bottom));z-index:2}nav a{padding-inline:8px}main{padding:16px 0 104px}.hero{padding:24px 16px;min-height:192px}.hero .button{padding:12px 16px}.hero img{width:24%}.bar,main{width:calc(100% - 32px)}.button{font-size:18px}.card,.panel{padding:20px}.actions>*{flex:1}}
+/* Startseite */
+.home .hero{padding-block:24px}
+.home h1{font-size:clamp(32px,5vw,48px)}
+.home p{margin-bottom:24px}
+.mascot{position:relative;flex:none;width:36%;text-align:center}
+.mascot img{display:block;width:59%;margin:auto}
+.mascot svg{position:absolute;inset:0;width:100%;height:100%}
+.home .section a{font-size:16px;font-weight:800;color:var(--green)}
+.home .section a:hover{text-decoration:underline}
+.subjects{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.subject{position:relative;padding:22px 24px;border-radius:24px;background:var(--mint)}
+.subject[href="#deutsch"]{background:var(--blue)}
+.subject[href="#englisch"]{background:var(--pink)}
+.subject[href="#biologie"]{background:var(--sun)}
+.subject svg{display:block;margin-bottom:16px}
+.subject span{position:absolute;right:18px;top:18px;background:#ffffffa6;border-radius:50%;width:34px;line-height:34px;font-weight:900;text-align:center}
+.home .card{display:flex;align-items:center;gap:18px}
+.home .card>div{flex:1}
+.home .card b{font-size:16px}
+.home progress{display:block;margin-top:10px;height:10px}
+.home a:is(.subject,.card):hover{box-shadow:0 0 0 2px var(--ink)}
+.home .button:hover{background:var(--green)}
+@media(max-width:800px){
+  .subjects{grid-template-columns:repeat(2,1fr)}
+  .home .card{padding:16px;gap:12px}
+  .home .card svg{width:40px}
+}
+@media(max-width:620px){
+  .home .hero{padding:22px 18px;display:block}
+  .mascot{position:absolute;right:0;top:22px;width:35%}
+  .home h1,.home p{max-width:67%}
+  .home h1{font-size:clamp(26px,6vw,34px)}
+  .home p{font-size:17px;margin-bottom:16px}
+  .home .section{margin:24px 0 12px}
+  .home h2{font-size:23px}
+  .subjects{gap:12px}
+  .subject{padding:16px 12px;border-radius:18px}
+  .subject span{top:12px;right:12px;width:28px;line-height:28px}
+  .subject svg{width:44px;height:44px;margin-bottom:8px}
+  .subject h3{font-size:19px}
+  .subject small{font-size:14px}
+  nav a{padding-inline:8px}
+}
+
+.home h1{overflow-wrap:anywhere}
+@media(min-width:621px) and (max-width:800px){nav a{padding-inline:6px}.brand{gap:6px}}
+@media(max-width:380px){nav a{font-size:14px;padding-inline:4px}}

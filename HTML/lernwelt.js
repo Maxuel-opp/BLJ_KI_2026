@@ -52,21 +52,115 @@ const course = (route, symbol, title, subtitle) => `<a class="course" href="#${r
 
 
 
-function home() {
-  const p = kinder.aktiv();
-  const today = topics.filter(key => new Date(states[key].result?.date).toDateString() === new Date().toDateString()).length;
-  const latest = topics.filter(key => answered(key)).sort((a,b) => states[b].updated - states[a].updated)[0];
-  return hero('Hallo, ' + sicher(p.name) + '!', p.erinnerung && today < p.ziel ? 'Für dein Tagesziel fehlen dir noch ' + (p.ziel-today) + ((p.ziel-today)===1?' Modul.':' Module.') : 'Mit welchem Fach möchtest du heute starten?',
-    link(latest ? 'quiz/' + latest : 'kurse', latest ? 'Weiterlernen →' : 'Kurse entdecken →', 'dark')) +
-    `<h2 class="section">Heute</h2><div class="cards">
-    <section class="card yellow"><div class="row"><h3>Dein Tagesziel</h3><span aria-hidden="true">★</span></div>
-    <p>${p.ziel===1?'Ein Modul':p.ziel+' Module'} abschliessen</p>${bar(Math.min(today,p.ziel), p.ziel, 'Tagesziel')}<small>${Math.min(today,p.ziel)} von ${p.ziel} geschafft</small></section>
-    <section class="card blue"><div class="row"><h3>Dein Lernfortschritt</h3><span aria-hidden="true">⚑</span></div>
-    <p>Alle Fächer</p>${bar(completed(), topics.length, 'Lernfortschritt')}<small>${completed()} von ${topics.length} Modulen abgeschlossen</small></section></div>
-    <h2 class="section">Deine Kurse</h2>` + subjectCards();
+const illustrations = {
+  mathematik: `<g transform="rotate(-9 32 32)">
+    <rect x="12" y="5" width="40" height="54" rx="7" fill="var(--cream)"/>
+    <rect x="19" y="12" width="26" height="12" rx="2" fill="var(--mint)"/>
+    <path d="M20 33h8m-4-4v8m12-4h8M21 44l6 6m0-6-6 6m15-8h8m-8 6h8"/></g>`,
+  deutsch: `<path fill="var(--pink)" d="M4 16h56v39H4z"/>
+    <path fill="var(--cream)" d="M32 16Q22 8 7 10v39q15-2 25 5 10-7 25-5V10q-15-2-25 6v38"/>
+    <path d="M14 22q6-1 11 2m-11 7q6-1 11 2m14-9q5-3 11-2m-11 11q5-3 11-2"/>`,
+  englisch: `<path fill="var(--sun)" d="M38 23Q60 23 60 39q0 8-8 13l2 8-12-6Q22 54 22 39Z"/>
+    <path fill="white" d="M27 5C-1 5-3 31 13 38l-3 10 14-7C56 43 57 5 27 5Z"/>
+    <path d="M18 16v14m11-14v14m-11-7h11m7-2v9m0-15v1"/>`,
+  biologie: `<path fill="var(--mint)" d="M30 43Q16 13 57 5q5 38-27 38Z"/>
+    <path fill="#79c79c" d="M26 49Q5 52 4 24q26 3 22 25Z"/>
+    <path d="M24 59q2-20 23-40M15 36l10 13m12-17 12-2"/>`,
+  goal: `<circle cx="29" cy="35" r="25" fill="var(--pink)"/><circle cx="29" cy="35" r="16" fill="white"/>
+    <circle cx="29" cy="35" r="7" fill="var(--pink)"/><path d="M29 35 48 16"/><path fill="var(--sun)" d="M45 19V11l10-9v7h7l-9 10Z"/>`,
+  star: `<path fill="var(--sun)" d="M32 4 41 22 61 25 46 39 50 59 32 49 14 59 18 39 3 25 23 22Z"/>
+    <path d="M25 30v3m14-3v3m-11 6q4 5 8 0"/>`
+};
+
+function illustration(name) {
+  return `<svg aria-hidden="true" width="56" height="56" viewBox="0 0 64 64" fill="none"
+    stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${illustrations[name]}</svg>`;
 }
 
+function chooseMessage(group, messages) {
+  const key = 'blj-motivation:' + group;
+  let previous;
+  try { previous = sessionStorage.getItem(key); } catch { /* Speicher ist optional. */ }
+  const choices = messages.filter(message => message !== previous);
+  const message = choices[Math.floor(Math.random() * choices.length)];
+  try { sessionStorage.setItem(key, message); } catch { /* Zufallsauswahl bleibt möglich. */ }
+  return message;
+}
 
+const motivation = {
+  start: chooseMessage('start', [
+    'Auch ein schlauer Fuchs fängt klein an!',
+    'Trau dich! Aus Fehlern wirst du schlau.',
+    'Jede Frage macht dich ein bisschen schlauer!',
+    'Du darfst dir Zeit lassen. Jeder Schritt zählt!',
+    'Was du heute übst, fällt dir morgen leichter.'
+  ]),
+  resume: chooseMessage('resume', [
+    'Bleib dran, du schaffst das!',
+    'Schön, dass du wieder da bist!',
+    'Du bist schon mittendrin. Weiter so!'
+  ]),
+  goal: chooseMessage('goal', [
+    'Stark! Du hast dein Tagesziel geschafft!',
+    'Tagesziel erreicht! Gib dir selbst ein High Five!',
+    'Du hast dein Ziel für heute erreicht. Sei stolz auf dich!'
+  ])
+};
+
+function home() {
+  const today = new Date().toDateString();
+  const profile = kinder.aktiv();
+  const count = topics.filter(key => new Date(states[key].result?.date).toDateString() === today).length;
+  const remaining = profile.ziel - count;
+  const reached = remaining <= 0;
+  const reminder = profile.erinnerung && !reached
+    ? '<br>Für dein Tagesziel fehlen dir noch ' + remaining + (remaining === 1 ? ' Modul.' : ' Module.') : '';
+  const latest = topics.filter(key => answered(key)).sort((a,b) => states[b].updated - states[a].updated)[0];
+  const done = completed();
+  const message = reached ? motivation.goal : latest ? motivation.resume : motivation.start;
+  const courses = Object.entries(subjects).map(([route, subject]) => {
+    const keys = Object.keys(subject.modules);
+    return `<a class="subject" href="#${route}">
+      ${illustration(route)}
+      <h3>${subject.title}</h3>
+      <small>${completed(keys)} von ${keys.length} Modulen</small>
+      <span aria-hidden="true">→</span>
+    </a>`;
+  }).join('');
+
+  return `<div class="home">
+    <section class="hero">
+      <div><h1>Hallo, ${sicher(profile.name)}!</h1>
+        <p>${message}${reminder}${latest ? '<br>Mach weiter mit «' + lessons[latest].titel + '».' : ''}</p>
+        ${link(latest ? 'quiz/' + latest : 'kurse', latest ? 'Weiterlernen →' : 'Kurse entdecken →', 'dark')}
+      </div>
+      <div class="mascot">
+        <img src="assets/lesefuchs.png" alt="">
+        <svg aria-hidden="true" viewBox="0 0 300 200" fill="var(--sun)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M29 37q2 16 15 18-13 2-15 18-2-16-15-18 13-2 15-18Z"/>
+          <path d="M264 75q2 15 14 17-12 2-14 17-2-15-14-17 12-2 14-17Z"/>
+          <path d="M241 33v20m-10-10h20M39 132v16m-8-8h16" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </section>
+    <section><div class="row section"><h2>Deine Kurse</h2><a href="#kurse">Alle Kurse →</a></div>
+      <div class="subjects">${courses}</div>
+    </section>
+    <section><h2 class="section">Dein Lernstand</h2>
+      <div class="cards">
+        <div class="card">${illustration('goal')}<div>
+          <h3>Tagesziel</h3><small>${reached ? 'Super! ' : ''}${Math.min(count, profile.ziel)} von ${profile.ziel} abgeschlossen</small>
+          ${bar(Math.min(count, profile.ziel), profile.ziel, 'Tagesziel')}
+        </div></div>
+        <a class="card" href="ABCD-Fortschritt-und-Erfolge/fortschritt.html">${illustration('star')}<div>
+          <div class="row"><h3>Fortschritt</h3><b>${Math.round(100 * done / topics.length)} %</b></div>
+          <small>${done} von ${topics.length} Modulen abgeschlossen</small>
+          ${bar(done, topics.length, 'Lernfortschritt')}
+        </div></a>
+      </div>
+    </section>
+  </div>`;
+}
 
 function status(key) {
   const n = answered(key);
