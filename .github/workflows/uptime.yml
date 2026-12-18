@@ -1,0 +1,22 @@
+name: Lernwelt-Erreichbarkeit
+on:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/uptime.yml'
+
+permissions: {}
+jobs:
+  gruppenlink:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Öffentliche App und Datenbank prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://bljki2026-production.up.railway.app
+          curl --fail --silent --show-error --retry 2 --max-time 15 "$base/health" | jq -e '.status == "ok"'
+          curl --fail --silent --show-error --retry 2 --max-time 15 "$base/" | grep -F 'ABCD · Lernwelt'
