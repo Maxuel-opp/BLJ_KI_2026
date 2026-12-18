@@ -249,7 +249,9 @@ function render() {
   id = topics.includes(key) ? key : 'gleichungen';
   const isSubject = Object.hasOwn(subjects, hash);
   const route = isSubject || Object.hasOwn(pages, hash) ? hash : 'start';
-  const gated = !kinder.aktiv() && route !== 'neuesprofil';
+  const p = kinder.aktiv();
+  const gated = !p && route !== 'neuesprofil';
+  profilDarstellung(gated || route === 'profilwahl' ? null : p);
   main.innerHTML = gated ? profilwahl() : isSubject ? modules(subjects[route]) : pages[route]();
   if (!gated && learningRoutes.includes(route)) Lernmethoden.mount(main,route,id);
   document.querySelector('header nav').hidden = gated || route === 'neuesprofil' || route === 'profilwahl';
@@ -267,12 +269,18 @@ function render() {
 main.addEventListener('change', event => {
   if (event.target.name !== 'antwort') return;
   const {round} = states[id];
-  round.answers[round.index] = topic().aufgaben[round.index].antworten[Number(event.target.value)];
+  const aufgabe = topic().aufgaben[round.index];
+  round.answers[round.index] = aufgabe.antworten[Number(event.target.value)];
+  if (round.answers[round.index] === aufgabe.richtig) profilErfolgston();
   main.querySelector('[type=submit]').disabled = false;
   save();
 });
 
 main.addEventListener('click', async event => {
+  if (event.target.id === 'profil-ton-test') {
+    profilErfolgston({ ton: true, lautstaerke: Number(event.target.form.elements.lautstaerke.value) });
+    return;
+  }
   if (event.target.id==='cloud-create') { event.target.disabled=true; try { await cloud.create(); } catch { document.querySelector('#sync-note').textContent='Online-Profil konnte nicht erstellt werden. Versuche es erneut.'; event.target.disabled=false; } return; }
   const pick = event.target.closest('[data-kind]');
   if (pick) {
@@ -319,6 +327,12 @@ main.addEventListener('submit', async event => {
         p.name = form.elements.kindname.value.trim();
         if (!p.name) { form.elements.kindname.focus(); throw Error('Gib einen Namen ein.'); }
         p.tier = form.elements.tier.value;
+        if (!neu) {
+          p.farbe = form.elements.farbe.value;
+          p.ziel = Number(form.elements.ziel.value);
+          p.lautstaerke = Number(form.elements.lautstaerke.value);
+          for (const [key] of profilOptionen) p[key] = form.elements.namedItem(key).checked;
+        }
       } else if (form.elements.ziel) p.ziel = Number(form.elements.ziel.value);
       else p.erinnerung = form.elements.hinweis.checked;
       kinder.speichern(p);

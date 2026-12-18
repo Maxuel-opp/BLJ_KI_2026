@@ -106,3 +106,34 @@ summary{cursor:pointer;font-weight:800;padding:16px 0;min-height:56px}
 .home h1{overflow-wrap:anywhere}
 @media(min-width:621px) and (max-width:800px){nav a{padding-inline:6px}.brand{gap:6px}}
 @media(max-width:380px){nav a{font-size:14px;padding-inline:4px}}
+
+/* Profileinstellungen: feste Farben, keine Styles aus gespeicherten Profildaten. */
+:root{--profil-farbe:var(--mint);--profil-dunkel:var(--green)}
+:root[data-profilfarbe="blau"],.farbe-blau{--profil-farbe:#b5daf5;--profil-dunkel:#26577d}
+:root[data-profilfarbe="rosa"],.farbe-rosa{--profil-farbe:#f5c4d9;--profil-dunkel:#863458}
+:root[data-profilfarbe="gelb"],.farbe-gelb{--profil-farbe:#ffe6a0;--profil-dunkel:#795300}
+:root[data-profilfarbe="flieder"],.farbe-flieder{--profil-farbe:#dcd1ff;--profil-dunkel:#58418b}
+.farbe-mint{--profil-farbe:#b8e8cd;--profil-dunkel:#24684f}
+:root[data-profil-hintergrund]{--cream:color-mix(in srgb,var(--profil-farbe) 29%,white)}
+:root[data-profil-kontrast]{--ink:#121212;--line:#555;--profil-dunkel:#171717}
+[data-profil-kontrast] main :is(a,button,input,select):focus-visible{outline:3px solid #111;outline-offset:3px}
+[data-profil-gross] main{font-size:24px}
+[data-profil-gross] main :is(small,label,button,input,select){font-size:1.05em}
+[data-profil-gross] main h1{font-size:clamp(38px,8vw,47px)}
+[data-profil-ruhig] *,[data-profil-ruhig] *::before,[data-profil-ruhig] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.profil-tabs,.profil-lautstaerke{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.profil-tabs .button[aria-current="page"]{background:var(--profil-dunkel);color:white}
+.profil-identitaet{background:var(--profil-farbe)}
+.profil-karten,.profil-palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.profil-karten .panel{margin:0}
+.profil-karten .button{margin-top:12px}
+.profil-farbe,.profil-option{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:52px;cursor:pointer}
+.profil-farbe{background:var(--profil-farbe);border:2px solid transparent;border-radius:14px}
+.profil-farbe:has(input:checked){border-color:var(--profil-dunkel);font-weight:900}
+.profil-option{justify-content:space-between;border-bottom:1px solid var(--line)}
+.profil-option small{display:block;font-weight:500}
+.profil-option input,.profil-farbe input,.profil-lautstaerke input{accent-color:var(--profil-dunkel)}
+.profil-option input,.profil-farbe input{width:22px;height:22px;flex:none}
+.profil-lautstaerke{align-items:center;margin:16px 0 0}
+.profil-lautstaerke input{min-width:0}
+@media(max-width:420px){.profil-tabs .button{flex:1;padding-inline:9px}.profil-karten{grid-template-columns:1fr}}
