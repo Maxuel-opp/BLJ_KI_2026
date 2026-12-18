@@ -1,6 +1,6 @@
 'use strict';
 
-const cacheName = 'abcd-lernwelt-v1';
+const cacheName = 'abcd-lernwelt-v2';
 const resources = [
   "/",
   "/index.html",
@@ -12,6 +12,7 @@ const resources = [
   "/cloud.js",
   "/profile.js",
   "/lernwelt.js",
+  "/quizlogik.js",
   "/uebungsmodus.js",
   "/eltern.js",
   "/assets/Fredoka.ttf",

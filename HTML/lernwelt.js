@@ -13,28 +13,15 @@ Lernmethoden.setup(lessons);
 const learningRoutes = ['zusammenfassung','karten','hoeren','wortaudio','memory','zuordnen','reihenfolge','lernimport'];
 const subjectOf = key => Object.keys(subjects).find(subject => Object.hasOwn(subjects[subject].modules, key));
 const storageKey = key => kinder.schluessel('blj-lernfortschritt:' + subjectOf(key) + ':' + key);
-const blankRound = key => ({ index: 0, answers: lessons[key].aufgaben.map(() => null) });
-function loadState(key) {
-  const questions = lessons[key].aufgaben;
-  const valid = (answers, draft) => Array.isArray(answers) && answers.length === questions.length &&
-    answers.every((a,i) => (draft && a === null) || questions[i].antworten.includes(a));
-  const state = { round: blankRound(key), result: null, updated: 0 };
-  try {
-    const saved = JSON.parse(lernLesen(storageKey(key)));
-    if (valid(saved?.round?.answers,true) && Number.isInteger(saved.round.index) &&
-        saved.round.index >= 0 && saved.round.index < questions.length) state.round = saved.round;
-    if (valid(saved?.result?.answers,false) && Number.isFinite(saved.result.date)) state.result = saved.result;
-    if (Number.isFinite(saved?.updated)) state.updated = saved.updated;
-  } catch { /* Das Quiz funktioniert auch ohne Browserspeicher. */ }
-  return state;
-}
+const blankRound = key => quizLogik.neueRunde(lessons[key].aufgaben);
+const loadState = key => quizLogik.laden(lessons[key].aufgaben, () => lernLesen(storageKey(key)));
 const states = Object.fromEntries(topics.map(key => [key, loadState(key)]));
 let id = 'gleichungen';
 const topic = () => lessons[id];
 const path = view => view + '/' + id;
 const completed = (keys = topics) => keys.filter(key => states[key].result).length;
 const answered = key => states[key].round.answers.filter(a => a !== null).length;
-const score = key => states[key].result.answers.filter((a,i) => lessons[key].aufgaben[i].richtig === a).length;
+const score = key => quizLogik.punkte(lessons[key].aufgaben, states[key].result.answers);
 function save() {
   states[id].updated = Date.now();
   try { lernSchreiben(storageKey(id),JSON.stringify(states[id])); }
@@ -224,7 +211,7 @@ function finish() {
   const keys = Object.keys(subjects[subject].modules);
   const next = keys[keys.indexOf(id) + 1];
   return back(subject, 'Modulübersicht') + hero('Modul abgeschlossen!', topic().titel + ' · Du hast alle Aufgaben bearbeitet.', '', true) +
-    `<section class="panel"><div class="row"><h2>Dein Ergebnis</h2><b class="num">${Math.round(100 * points / count)} %</b></div>
+    `<section class="panel"><div class="row"><h2>Dein Ergebnis</h2><b class="num">${quizLogik.prozent(points, count)} %</b></div>
     <p>${points} von ${count} richtig · ${points} ${points === 1 ? 'Stern' : 'Sterne'}</p>${bar(points, count, 'Richtige Antworten')}
     <details><summary>Antworten und Erklärungen ansehen</summary>${feedback}</details></section>
     <div class="actions">${next ? link('modul/' + next, 'Zum nächsten Modul') : link('kurse','Zu den Kursen')}${link(subject, 'Zur Modulübersicht', '')}${link(path('quiz'), 'Zum Quiz', '')}</div>`;
