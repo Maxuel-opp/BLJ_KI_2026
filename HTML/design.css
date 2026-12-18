@@ -137,3 +137,5 @@ summary{cursor:pointer;font-weight:800;padding:16px 0;min-height:56px}
 .profil-lautstaerke{align-items:center;margin:16px 0 0}
 .profil-lautstaerke input{min-width:0}
 @media(max-width:420px){.profil-tabs .button{flex:1;padding-inline:9px}.profil-karten{grid-template-columns:1fr}}
+
+.zaehl-obst{font-size:clamp(32px,7vw,56px);letter-spacing:.14em;line-height:1.45;overflow-wrap:anywhere}

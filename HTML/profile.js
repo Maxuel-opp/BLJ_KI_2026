@@ -97,7 +97,7 @@ function profilwahl() {
   }
   return '<div class="lesson"><h1>Wer lernt heute?</h1><p>Wähle dein Tier oder lege ein eigenes Profil an.</p>' +
     liste.map(p => `<button class="course profilwahl" data-kind="${p.id}"><span class="symbol">${p.tier}</span><strong>${sicher(p.name)}</strong></button>`).join('') +
-    '<form id="cloud-login" class="panel"><label for="cloud-code">Auf diesem Gerät mit Anmeldecode weiterlernen</label><input id="cloud-code" name="code" class="practice-input" type="password" required autocomplete="off"><button class="button primary">Mit Code anmelden</button></form><div class="actions">' + link('neuesprofil','Profil anlegen') + '</div><p role="status" id="profilmeldung"></p></div>';
+    '<form id="cloud-login" class="panel"><label for="cloud-code">Auf diesem Gerät mit Anmeldecode weiterlernen</label><input id="cloud-code" name="code" class="practice-input" type="password" required autocomplete="off"><button class="button primary">Mit Code anmelden</button></form><div class="actions">' + link('neuesprofil','Profil anlegen') + link('eltern','Für Erwachsene','') + '</div><p role="status" id="profilmeldung"></p></div>';
 }
 
 function profilForm(neu) {
@@ -150,6 +150,7 @@ function profil() {
     ${course('einstellungen','⚙','Einstellungen','Name, Tier und Lernansicht ändern')}
     ${course('hinweise','♢','Benachrichtigungen','Erinnerung auf deiner Startseite')}
     ${course('hilfe','?','Hilfe zum Profil','Lernpunkte und Speicherung')}
+    ${course('eltern','⚿','Für Erwachsene','Lokale Profile und Lernstand')}
     <div class="actions">${link('profilwahl','Profil wechseln','')}<button type="button" class="button" id="abmelden">Abmelden</button></div></div>`;
 }
 

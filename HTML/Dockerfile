@@ -1,7 +1,7 @@
 FROM python:3.13-alpine
 WORKDIR /app
 COPY server.py .
-COPY *.html *.js *.css public/
+COPY *.html *.js *.css *.webmanifest app-*.png public/
 COPY assets public/assets
 COPY themen public/themen
 COPY lernmethoden public/lernmethoden

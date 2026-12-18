@@ -237,7 +237,8 @@ const pages = {
   ziele: () => profilOption('ziele'), hinweise: () => profilOption('hinweise'), hilfe: () => profilOption('hilfe'),
   start: home, modul: methods, uebungen: practice, quiz, ergebnis: finish,
   ...Object.fromEntries(learningRoutes.map(route => [route, () => Lernmethoden.shell(route,id)])),
-  kurse: () => '<h1>Deine Kurse</h1>' + subjectCards(),
+  eltern: eltern.view, zaehlen,
+  kurse: () => '<h1>Deine Kurse</h1>' + course('zaehlen','🍎','Früchte zählen','Ein einfacher Einstieg für jüngere Kinder') + subjectCards(),
   fortschritt: () => '<h1>Dein Lernfortschritt</h1><p>' + completed() + ' von ' + topics.length + ' Modulen abgeschlossen</p>' +
     Object.values(subjects).map(subject => '<h2 class="section">' + subject.title + '</h2>' +
       Object.keys(subject.modules).map(key => course((states[key].result && !answered(key) ? 'ergebnis/' : 'modul/') + key, lessons[key].symbol, lessons[key].titel, status(key))).join('')).join('')
@@ -250,11 +251,13 @@ function render() {
   const isSubject = Object.hasOwn(subjects, hash);
   const route = isSubject || Object.hasOwn(pages, hash) ? hash : 'start';
   const p = kinder.aktiv();
-  const gated = !p && route !== 'neuesprofil';
+  if (route !== 'eltern') eltern.lock();
+  if (route !== 'zaehlen') zaehlrunde = null;
+  const gated = !p && !['neuesprofil','eltern'].includes(route);
   profilDarstellung(gated || route === 'profilwahl' ? null : p);
   main.innerHTML = gated ? profilwahl() : isSubject ? modules(subjects[route]) : pages[route]();
   if (!gated && learningRoutes.includes(route)) Lernmethoden.mount(main,route,id);
-  document.querySelector('header nav').hidden = gated || route === 'neuesprofil' || route === 'profilwahl';
+  document.querySelector('header nav').hidden = gated || !p || route === 'neuesprofil' || route === 'profilwahl';
   document.title = main.querySelector('h1').textContent + ' · ABCD';
   for (const a of document.querySelectorAll('nav a')) {
     const active = ['profil','einstellungen','ziele','hinweise','hilfe'].includes(route) ? 'profil' :
@@ -277,6 +280,22 @@ main.addEventListener('change', event => {
 });
 
 main.addEventListener('click', async event => {
+  if (event.target.id === 'eltern-sperren') { eltern.lock(); render(); return; }
+  if (event.target.id === 'zaehl-weiter') {
+    zaehlrunde = neueZaehlrunde();
+    render();
+    main.querySelector('[data-zaehl]')?.focus();
+    return;
+  }
+  if (event.target.matches('[data-zaehl]') && zaehlrunde) {
+    if (Number(event.target.dataset.zaehl) === zaehlrunde.n) {
+      zaehlrunde.geloest = true;
+      profilErfolgston();
+      render();
+      main.querySelector('#zaehl-weiter')?.focus();
+    } else main.querySelector('#zaehl-meldung').textContent = 'Zähle nochmals langsam.';
+    return;
+  }
   if (event.target.id === 'profil-ton-test') {
     profilErfolgston({ ton: true, lautstaerke: Number(event.target.form.elements.lautstaerke.value) });
     return;
@@ -318,6 +337,7 @@ main.addEventListener('click', async event => {
 main.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
+  if (['eltern-login','eltern-kind'].includes(form.id)) { await eltern.submit(form); return; }
   if (form.id==='cloud-login') { const b=form.querySelector('button'); b.disabled=true; try { await cloud.login(form.elements.code.value); } catch (e) { document.querySelector('#profilmeldung').textContent=e.message; b.disabled=false; } return; }
   if (form.id === 'profil-form' || form.id === 'option-form') {
     try {

@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "ABCD · Lernwelt",
+  "short_name": "Lernwelt",
+  "description": "Spielerisch lernen mit Übungen, Lernkarten und Quiz.",
+  "lang": "de-CH",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#24684f",
+  "background_color": "#fffaf1",
+  "icons": [
+    {"src": "app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
