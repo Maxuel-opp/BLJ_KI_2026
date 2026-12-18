@@ -151,7 +151,8 @@ function profil() {
     ${course('hinweise','♢','Benachrichtigungen','Erinnerung auf deiner Startseite')}
     ${course('hilfe','?','Hilfe zum Profil','Lernpunkte und Speicherung')}
     ${course('eltern','⚿','Für Erwachsene','Lokale Profile und Lernstand')}
-    <div class="actions">${link('profilwahl','Profil wechseln','')}<button type="button" class="button" id="abmelden">Abmelden</button></div></div>`;
+    <div class="actions">${link('profilwahl','Profil wechseln','')}<button type="button" class="button" id="abmelden">Abmelden</button></div>
+    ${p.id==='online' ? '<details class="panel"><summary>Online-Profil löschen</summary><p>Dadurch werden dein Online-Profil und dein gespeicherter Lernstand auf dem Server dauerhaft gelöscht. Ein früheres lokales Profil bleibt auf dem Gerät.</p><button type="button" class="button" id="cloud-delete">Online-Profil endgültig löschen</button></details>' : ''}</div>`;
 }
 
 function profilOption(view) {

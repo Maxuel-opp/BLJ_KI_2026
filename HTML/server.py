@@ -67,11 +67,26 @@ class App(SimpleHTTPRequestHandler):
             return self.send_error(404)
         self.profile(True)
 
-    def profile(self, write):
+    def do_DELETE(self):
+        if self.path != "/api/profile":
+            return self.send_error(404)
+        key = self.profile_key()
+        if key is None:
+            return self.reply(401, {})
+        with sqlite3.connect(DB, timeout=8) as db:
+            db.execute("DELETE FROM profiles WHERE id=?", (key,))
+        self.reply(200, {"deleted": True})
+
+    def profile_key(self):
         auth = self.headers.get("Authorization", "")
         if not re.fullmatch(r"Bearer [a-f0-9]{32}", auth):
+            return None
+        return hashlib.sha256(auth.encode()).hexdigest()
+
+    def profile(self, write):
+        key = self.profile_key()
+        if key is None:
             return self.reply(401, {})
-        key = hashlib.sha256(auth.encode()).hexdigest()
         if write:
             try:
                 size = int(self.headers.get("Content-Length", "0"))

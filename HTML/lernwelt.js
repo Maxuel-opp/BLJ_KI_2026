@@ -280,6 +280,26 @@ main.addEventListener('change', event => {
 });
 
 main.addEventListener('click', async event => {
+  if (event.target.id === 'cloud-delete') {
+    const session = cloud.current;
+    if (!session || !confirm('Online-Profil mit allen gespeicherten Ergebnissen endgültig löschen?')) return;
+    event.target.disabled = true;
+    try {
+      const response = await fetch('/api/profile', {
+        method: 'DELETE', headers: { Authorization: 'Bearer ' + session.token }
+      });
+      if (!response.ok) throw Error();
+      if (cloud.current === session) {
+        kinder.abmelden();
+        history.replaceState(null, '', 'index.html#profilwahl');
+        location.reload();
+      }
+    } catch {
+      document.querySelector('#sync-note').textContent = 'Löschung nicht bestätigt. Bitte versuche es erneut.';
+      event.target.disabled = false;
+    }
+    return;
+  }
   if (event.target.id === 'eltern-sperren') { eltern.lock(); render(); return; }
   if (event.target.id === 'zaehl-weiter') {
     zaehlrunde = neueZaehlrunde();
