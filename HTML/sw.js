@@ -1,6 +1,6 @@
 'use strict';
 
-const cacheName = 'abcd-lernwelt-v2';
+const cacheName = 'abcd-lernwelt-v3';
 const resources = [
   "/",
   "/landing.js",
