@@ -4,7 +4,7 @@
   "short_name": "Lernwelt",
   "description": "Spielerisch lernen mit Übungen, Lernkarten und Quiz.",
   "lang": "de-CH",
-  "start_url": "/",
+  "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#24684f",

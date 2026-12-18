@@ -34,6 +34,11 @@ class App(SimpleHTTPRequestHandler):
     def list_directory(self, path):
         self.send_error(404)
 
+    def translate_path(self, path):
+        if urlsplit(path).path == "/":
+            path = "/landing.html"
+        return super().translate_path(path)
+
     def reply(self, status, payload):
         data = json.dumps(payload).encode()
         self.send_response(status)
