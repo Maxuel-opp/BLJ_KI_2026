@@ -50,7 +50,9 @@ class App(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path == "/health":
+        if path == "/medien/drei-aepfel.mp4":
+            self.video()
+        elif path == "/health":
             try:
                 with sqlite3.connect(DB, timeout=2) as db:
                     db.execute("SELECT rev FROM profiles LIMIT 1").fetchone()
@@ -61,6 +63,48 @@ class App(SimpleHTTPRequestHandler):
             self.profile(False)
         else:
             super().do_GET()
+
+    def do_HEAD(self):
+        if urlsplit(self.path).path == "/medien/drei-aepfel.mp4":
+            return self.video()
+        super().do_HEAD()
+
+    def video(self):
+        with open("public/medien/drei-aepfel.mp4", "rb") as stream:
+            size = os.fstat(stream.fileno()).st_size
+            start, end = 0, size - 1
+            part = re.fullmatch(r"bytes=(\d{0,18})-(\d{0,18})", self.headers.get("Range", ""))
+            if part and any(part.groups()):
+                first, last = part.groups()
+                if first:
+                    start = int(first)
+                    if last:
+                        end = min(end, int(last))
+                else:
+                    start = max(0, size - int(last))
+                if start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            else:
+                self.send_response(200)
+            remaining = end - start + 1
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Length", str(remaining))
+            self.end_headers()
+            if self.command == "HEAD":
+                return
+            stream.seek(start)
+            while remaining:
+                chunk = stream.read(min(65536, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
 
     def do_PUT(self):
         if self.path != "/api/profile":

@@ -194,7 +194,9 @@ function methods() {
       course(path('zuordnen'),'⇄','Paare zuordnen','Verbinde die Begriffe.') : '') +
     (available.schritte ? course(path('reihenfolge'),'1·2','Reihenfolge','Ordne die Schritte.') : '') +
     course(path('lernimport'),'＋','Lerndatei laden','Eigene Lerninhalte auf diesem Gerät verwenden.') +
-    (states[id].result ? course(path('ergebnis'),'★','Letztes Ergebnis','Antworten und Erklärungen') : '');
+    (states[id].result ? course(path('ergebnis'),'★','Letztes Ergebnis','Antworten und Erklärungen') : '') +
+    (states[id].result || answered(id) || practiceState(id).length ? '<div class="actions"><button class="button" id="reset-module">Fortschritt zurücksetzen</button></div>' : '') +
+    '<p id="reset-status" role="status"></p>';
 }
 function quiz() {
   const {round} = states[id];
@@ -280,6 +282,16 @@ main.addEventListener('change', event => {
 });
 
 main.addEventListener('click', async event => {
+  if (event.target.id === 'reset-module') {
+    if (!confirm('Quizstand, Ergebnis und Übungen für «' + topic().titel + '» in deinem Profil zurücksetzen?')) return;
+    states[id] = { round: blankRound(id), result: null, updated: 0 };
+    practiceProgress.set(id, []);
+    save();
+    storePractice(id);
+    render();
+    document.querySelector('#reset-status').textContent = 'Der Fortschritt in diesem Modul wurde zurückgesetzt.';
+    return;
+  }
   if (event.target.id === 'cloud-delete') {
     const session = cloud.current;
     if (!session || !confirm('Online-Profil mit allen gespeicherten Ergebnissen endgültig löschen?')) return;
